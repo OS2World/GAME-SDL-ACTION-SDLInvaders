@@ -462,10 +462,10 @@ int detect_end ()
 void game_pause()
 {
   SDL_Event event;
-  SDL_keysym keysym;
+  SDL_KeyboardEvent keysym;
 
   /* clean input queue */
-  while ( event.type == SDL_KEYDOWN )
+  while ( event.type == SDL_EVENT_KEY_DOWN )
     SDL_PollEvent(&event);
 
   XCenteredString(screen, (Y_RESOLUTION / 2) - 24, "Unpause with p");
@@ -473,10 +473,10 @@ void game_pause()
 
   while(1!=0) {
     SDL_PollEvent(&event);
-    while (event.type!=SDL_KEYDOWN) {
+    while (event.type!=SDL_EVENT_KEY_DOWN) {
       SDL_PollEvent(&event);}
-    keysym = event.key.keysym;
-    if (keysym.sym == SDLK_p) {
+    keysym = event.key;
+    if (keysym.key == SDLK_P) {
       return;
     }
   }
@@ -530,7 +530,7 @@ int new_alien ()
 void game_loop()
 {
   SDL_Event event;
-  SDL_keysym keysym;
+  SDL_KeyboardEvent keysym;
   int ende = 0;
   unsigned char *keys;
   int i,n;
@@ -564,7 +564,7 @@ void game_loop()
     /* New events? Store them. */
     while(SDL_PollEvent(&event)) {
       switch (event.type) {
-      case SDL_MOUSEBUTTONDOWN:
+      case SDL_EVENT_MOUSE_BUTTON_DOWN:
         switch(event.button.button) {
         case SDL_BUTTON_LEFT: /* fire shot */
           fire_shot();
@@ -576,24 +576,24 @@ void game_loop()
           break;
         }
         break;
-      case SDL_MOUSEMOTION:
+      case SDL_EVENT_MOUSE_MOTION:
         the_fighter.x = event.motion.x;
 	if (the_fighter.x > X_RESOLUTION - 40) {
 	  the_fighter.x = X_RESOLUTION - 40;
 	}
         break;
-      case SDL_KEYDOWN:
-        keysym = event.key.keysym;
-        if (keysym.sym == SDLK_q) {
+      case SDL_EVENT_KEY_DOWN:
+        keysym = event.key;
+        if (keysym.key == SDLK_Q) {
 	  exit(0);
         }
-        else if (keysym.sym == SDLK_p) {
+        else if (keysym.key == SDLK_P) {
 	  game_pause();
         }
-        else if (keysym.sym == SDLK_h) {
+        else if (keysym.key == SDLK_H) {
 	  help_screen();
         }
-	else if (keysym.sym == SDLK_b) {
+	else if (keysym.key == SDLK_B) {
           for(i=0; i < MAX_FIGHTER_SPECIAL_SHOTS; i++) {
             if(the_fighter.bombs[i] && the_fighter.bombs[i]->type == BOMB) {
               the_fighter.bombs[i]->launch(the_fighter.bombs[i], &the_fighter);
@@ -601,7 +601,7 @@ void game_loop()
               break;
             }
           }
-        } else if (keysym.sym == SDLK_r) {
+        } else if (keysym.key == SDLK_R) {
           for(i=0; i < MAX_FIGHTER_SPECIAL_SHOTS; i++) {
             if(the_fighter.bombs[i] && the_fighter.bombs[i]->type == ROCKET) {
               the_fighter.bombs[i]->launch(the_fighter.bombs[i], &the_fighter);
@@ -609,7 +609,7 @@ void game_loop()
               break;
             }
           }
-        } else if (keysym.sym == SDLK_s) {
+        } else if (keysym.key == SDLK_S) {
           for(i=0; i < MAX_FIGHTER_SPECIAL_SHOTS; i++) {
             if(the_fighter.bombs[i] && 
                the_fighter.bombs[i]->type == SEEKROCKET) {
@@ -618,8 +618,8 @@ void game_loop()
               break;
             }
           }
-        } else if (keysym.sym >= SDLK_1 && keysym.sym <= SDLK_9) {
-          n = keysym.sym - SDLK_1;
+        } else if (keysym.key >= SDLK_1 && keysym.key <= SDLK_9) {
+          n = keysym.key - SDLK_1;
           if(the_fighter.have_weapon >= n) {
             the_fighter.active_weapon = n;
           }
@@ -628,15 +628,15 @@ void game_loop()
     }
 
     /* fetch keyboard status */
-    keys = SDL_GetKeyState(&n);
+    
 
     /* provide actions for tracked events */
-    if(keys[SDLK_SPACE]) {
+    if(SDL12_KeyDown(SDLK_SPACE)) {
 	fire_shot ();
     }
-    if(keys[SDLK_LEFT]) {
+    if(SDL12_KeyDown(SDLK_LEFT)) {
 	move_fighter (1);
-    } else if(keys[SDLK_RIGHT]) {
+    } else if(SDL12_KeyDown(SDLK_RIGHT)) {
 	move_fighter (2);
     }
 
@@ -654,7 +654,7 @@ void game_loop()
   }
 
   /* clean input queue */
-  while ( event.type == SDL_KEYDOWN )
+  while ( event.type == SDL_EVENT_KEY_DOWN )
     SDL_PollEvent(&event);
 }
 
@@ -709,7 +709,7 @@ void ReadCommandLine(char *argv[])
 int init_sdl_stuff ()
 {
   /* Initialize SDL's video system and check for errors */
-  if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+  if (!SDL_Init(SDL_INIT_VIDEO)) {
     printf("Unable to initialize SDL: %s\n", SDL_GetError());
     return 1;
   }
@@ -717,7 +717,7 @@ int init_sdl_stuff ()
   /* Make sure SDL_Quit gets called when the program exits! */
   atexit(SDL_Quit);
 
-  SDL_ShowCursor(SDL_DISABLE);
+  SDL_HideCursor();
 
   srand (time(NULL));
 

@@ -68,10 +68,10 @@ char *bad_word[] = {
 void help_screen () {
   SDL_Rect src, dest;
   SDL_Event event;
-  SDL_keysym keysym;
+  SDL_KeyboardEvent keysym;
 
   /* clean input queue */
-  while ( event.type == SDL_KEYDOWN )
+  while ( event.type == SDL_EVENT_KEY_DOWN )
     SDL_PollEvent(&event);
 
   /* display it */
@@ -102,15 +102,15 @@ void help_screen () {
   
   while(1!=0) {
     SDL_WaitEvent(&event);
-    if(event.type == SDL_KEYDOWN) {
-      keysym = event.key.keysym;
-      if (keysym.sym == SDLK_q) {
+    if(event.type == SDL_EVENT_KEY_DOWN) {
+      keysym = event.key;
+      if (keysym.key == SDLK_Q) {
 	exit(0);
       }
-      if (keysym.sym == SDLK_SPACE) {
+      if (keysym.key == SDLK_SPACE) {
 	return;
       }
-    } else if(event.type == SDL_MOUSEBUTTONDOWN) {
+    } else if(event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
       return;
     }
   }
@@ -122,10 +122,10 @@ int start_screen ()
 {
   SDL_Rect src, dest;
   SDL_Event event;
-  SDL_keysym keysym;
+  SDL_KeyboardEvent keysym;
 
   /* clean input queue */
-  while ( event.type == SDL_KEYDOWN )
+  while ( event.type == SDL_EVENT_KEY_DOWN )
     SDL_PollEvent(&event);
 
   /* display it */
@@ -149,12 +149,12 @@ int start_screen ()
   
   while(1!=0) {
     SDL_WaitEvent(&event);
-    if(event.type == SDL_KEYDOWN) {
-      keysym = event.key.keysym;
-      if (keysym.sym == SDLK_q) {
+    if(event.type == SDL_EVENT_KEY_DOWN) {
+      keysym = event.key;
+      if (keysym.key == SDLK_Q) {
 	return 1;
       }
-      if (keysym.sym == SDLK_h) {
+      if (keysym.key == SDLK_H) {
 	help_screen();
 	SDL_BlitSurface(start_picture, &src, screen, &dest);
 	
@@ -166,10 +166,10 @@ int start_screen ()
 	/* Update the entire screen. */
 	SDL_UpdateRect(screen, 0, 0, 0, 0);
       }
-      if (keysym.sym == SDLK_SPACE) {
+      if (keysym.key == SDLK_SPACE) {
 	return 0;
       }
-    } else if(event.type == SDL_MOUSEBUTTONDOWN) {
+    } else if(event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
       return 0;
     }
   }
@@ -214,12 +214,12 @@ void highscore_screen ()
 {
   SDL_Rect src, dest;
   SDL_Event event;
-  SDL_keysym keysym;
+  SDL_KeyboardEvent keysym;
   char *text, *text2;
   int i;
 
   /* clean input queue */
-  while ( event.type == SDL_KEYDOWN )
+  while ( event.type == SDL_EVENT_KEY_DOWN )
     SDL_PollEvent(&event);
 
   /* display it */
@@ -256,15 +256,15 @@ void highscore_screen ()
   
   while(1!=0) {
     SDL_WaitEvent(&event);
-    if(event.type == SDL_KEYDOWN) {
-      keysym = event.key.keysym;
-      if (keysym.sym == SDLK_q) {
+    if(event.type == SDL_EVENT_KEY_DOWN) {
+      keysym = event.key;
+      if (keysym.key == SDLK_Q) {
 	exit(0);
       }
-      if (keysym.sym == SDLK_SPACE) {
+      if (keysym.key == SDLK_SPACE) {
 	return;
       }
-    } else if (event.type == SDL_MOUSEBUTTONDOWN) {
+    } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
       return;
     }
   }
@@ -295,11 +295,11 @@ void draw_blockades ()
 void info_health()
 {
   SDL_Rect dest;
-  Uint32 green  = SDL_MapRGB(screen->format, 0, 255, 0);
-  Uint32 yellow = SDL_MapRGB(screen->format, 255, 255, 0);
-  Uint32 red    = SDL_MapRGB(screen->format, 255, 0, 0);
-  Uint32 black  = SDL_MapRGB(screen->format, 0, 0, 0);
-  Uint32 blue   = SDL_MapRGB(screen->format, 0, 0, 255);
+  Uint32 green  = SDL_MapSurfaceRGB(screen, 0, 255, 0);
+  Uint32 yellow = SDL_MapSurfaceRGB(screen, 255, 255, 0);
+  Uint32 red    = SDL_MapSurfaceRGB(screen, 255, 0, 0);
+  Uint32 black  = SDL_MapSurfaceRGB(screen, 0, 0, 0);
+  Uint32 blue   = SDL_MapSurfaceRGB(screen, 0, 0, 255);
   const int health_max = 100;
   dest.x = 0;
   dest.y = 0;
@@ -315,14 +315,14 @@ void info_health()
   dest.y = (fighter->h / 4)-1;
   dest.h = (fighter->h / 2)+2;
   dest.w = health_max+2;
-  SDL_FillRect(screen, &dest, blue);
+  SDL_FillSurfaceRect(screen, &dest, blue);
 
   /* paint the black rectangle of the health bar */
   dest.x ++;
   dest.y ++;
   dest.h -= 2;
   dest.w = health_max;
-  SDL_FillRect(screen, &dest, black);
+  SDL_FillSurfaceRect(screen, &dest, black);
 
   /* paint the health into the health bar */
   dest.x ++;
@@ -332,12 +332,12 @@ void info_health()
 
   /* green, yellow or red? */
   if (the_fighter.health > 60) {
-    SDL_FillRect(screen, &dest, green);
+    SDL_FillSurfaceRect(screen, &dest, green);
   } else {
     if (the_fighter.health > 30) {
-      SDL_FillRect(screen, &dest, yellow);
+      SDL_FillSurfaceRect(screen, &dest, yellow);
     } else {
-      SDL_FillRect(screen, &dest, red);
+      SDL_FillSurfaceRect(screen, &dest, red);
     }
   }
 }
@@ -628,7 +628,7 @@ SDL_Surface *load_bitmap (char *filename, int alpha)
   /* load the bitmap */
   temp_surf = IMG_Load(full_filename);
   if (temp_surf == NULL) {
-    printf("Unable to load %s bitmap.\n", filename);
+    printf("Unable to load %s bitmap: %s\n", filename, SDL_GetError());
     return NULL;
   }
 
@@ -637,14 +637,14 @@ SDL_Surface *load_bitmap (char *filename, int alpha)
      if alpha is set to 2, use no colorkey and no alpha channel. */
   if (alpha == 2) {
     surface = SDL_DisplayFormat (temp_surf);
-    SDL_FreeSurface (temp_surf);
+    SDL_DestroySurface (temp_surf);
     return surface;    
   }
   if (alpha == 0) {
     surface = SDL_DisplayFormat (temp_surf);
-    SDL_FreeSurface (temp_surf);
-    colorkey = SDL_MapRGB(surface->format, 255, 255, 255);
-    SDL_SetColorKey(surface, SDL_SRCCOLORKEY, colorkey);
+    SDL_DestroySurface (temp_surf);
+    colorkey = SDL_MapSurfaceRGB(surface, 255, 255, 255);
+    SDL_SetSurfaceColorKey(surface, SDL_SRCCOLORKEY, colorkey);
     return surface;
   }
   else {
@@ -810,6 +810,10 @@ int load_images ()
 
   /* load font 1 */
   my_font = load_bitmap("NeonFont.png", 1);
+  if (my_font == NULL) {
+    /* data/NeonFont.png in this repository is damaged: use the other font */
+    my_font = load_bitmap("stonefont.png", 1);
+  }
   if (my_font == NULL) {
     return 1;
   }

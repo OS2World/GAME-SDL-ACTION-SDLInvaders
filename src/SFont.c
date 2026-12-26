@@ -1,5 +1,10 @@
 #include <stdlib.h>
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
 #include "SFont.h"
 #include "string.h"
 
@@ -14,7 +19,7 @@ Uint32 GetPixel(SDL_Surface *Surface, Sint32 X, Sint32 Y)
    if (X<0) puts("SFONT ERROR: x too small in GetPixel. Report this to <karlb@gmx.net>");
    if (X>=Surface->w) puts("SFONT ERROR: x too big in GetPixel. Report this to <karlb@gmx.net>");
    
-   Bpp = Surface->format->BytesPerPixel;
+   Bpp = SDL_BYTESPERPIXEL(Surface->format);
 
    bits = ((Uint8 *)Surface->pixels)+Y*Surface->pitch+X*Bpp;
 
@@ -28,10 +33,10 @@ Uint32 GetPixel(SDL_Surface *Surface, Sint32 X, Sint32 Y)
          break;
    case 3: { /* Format/endian independent */
          Uint8 r, g, b;
-         r = *((bits)+Surface->format->Rshift/8);
-         g = *((bits)+Surface->format->Gshift/8);
-         b = *((bits)+Surface->format->Bshift/8);
-         return SDL_MapRGB(Surface->format, r, g, b);
+         r = *((bits)+SDL_GetPixelFormatDetails(Surface->format)->Rshift/8);
+         g = *((bits)+SDL_GetPixelFormatDetails(Surface->format)->Gshift/8);
+         b = *((bits)+SDL_GetPixelFormatDetails(Surface->format)->Bshift/8);
+         return SDL_MapSurfaceRGB(Surface, r, g, b);
          }
          break;
       case 4:
@@ -54,9 +59,9 @@ void InitFont2(SFont_FontInfo *Font)
     if (SDL_MUSTLOCK(Font->Surface)) SDL_LockSurface(Font->Surface);
 
     while ( x < Font->Surface->w ) {
-	if(GetPixel(Font->Surface,x,0)==SDL_MapRGB(Font->Surface->format,255,0,255)) { 
+	if(GetPixel(Font->Surface,x,0)==SDL_MapSurfaceRGB(Font->Surface,255,0,255)) { 
     	    Font->CharPos[i++]=x;
-    	    while (( x < Font->Surface->w-1) && (GetPixel(Font->Surface,x,0)==SDL_MapRGB(Font->Surface->format,255,0,255)))
+    	    while (( x < Font->Surface->w-1) && (GetPixel(Font->Surface,x,0)==SDL_MapSurfaceRGB(Font->Surface,255,0,255)))
 		x++;
 	    Font->CharPos[i++]=x;
 	}
@@ -65,7 +70,7 @@ void InitFont2(SFont_FontInfo *Font)
     if (SDL_MUSTLOCK(Font->Surface)) SDL_UnlockSurface(Font->Surface);
 
     Font->h=Font->Surface->h;
-    SDL_SetColorKey(Font->Surface, SDL_SRCCOLORKEY, GetPixel(Font->Surface, 0, Font->Surface->h-1));
+    SDL_SetSurfaceColorKey(Font->Surface, SDL_SRCCOLORKEY, GetPixel(Font->Surface, 0, Font->Surface->h-1));
 }
 
 void InitFont(SDL_Surface *Font)
@@ -160,10 +165,10 @@ void SFont_InternalInput( SDL_Surface *Dest, SFont_FontInfo *Font, int x, int y,
     Back = SDL_AllocSurface(Dest->flags,
     			    Dest->w,
     			    Font->h,
-    			    Dest->format->BitsPerPixel,
-    			    Dest->format->Rmask,
-    			    Dest->format->Gmask,
-			    Dest->format->Bmask, 0);
+    			    SDL_BITSPERPIXEL(Dest->format),
+    			    SDL_GetPixelFormatDetails(Dest->format)->Rmask,
+    			    SDL_GetPixelFormatDetails(Dest->format)->Gmask,
+			    SDL_GetPixelFormatDetails(Dest->format)->Bmask, 0);
     rect.x=0;
     rect.y=y;
     rect.w=Dest->w;
@@ -176,8 +181,8 @@ void SFont_InternalInput( SDL_Surface *Dest, SFont_FontInfo *Font, int x, int y,
     previous=SDL_EnableUNICODE(1);
     blinktimer=SDL_GetTicks();
     while (ch!=SDLK_RETURN) {
-	if (event.type==SDL_KEYDOWN) {
-	    ch=event.key.keysym.unicode;
+	if (event.type==SDL_EVENT_KEY_DOWN) {
+	    ch=SDL12_Unicode(&event);
 	    if (((ch>31)||(ch=='\b')) && (ch<128)) {
 		if ((ch=='\b')&&(strlen(text)>0))
 		    text[strlen(text)-1]='\0';
@@ -209,7 +214,7 @@ void SFont_InternalInput( SDL_Surface *Dest, SFont_FontInfo *Font, int x, int y,
 	SDL_PollEvent(&event);
     }
     text[strlen(text)]='\0';
-    SDL_FreeSurface(Back);
+    SDL_DestroySurface(Back);
     SDL_EnableUNICODE(previous);  /* restore the previous state */
 }
 

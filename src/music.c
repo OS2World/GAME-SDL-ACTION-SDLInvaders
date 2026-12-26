@@ -19,7 +19,7 @@
 */
 
 #ifndef NOSOUND
-#include "SDL_mixer.h"
+#include "sdl3_mixer_compat.h"
 #include "common.h"
 
 
@@ -50,7 +50,7 @@ void free_background_music(void) {
 void set_background_volume(int percent) {
 #ifndef NOSOUND
   if(audio_used)
-    Mix_VolumeMusic((int)(SDL_MIX_MAXVOLUME * ((float)percent/100)));
+    Mix_VolumeMusic((int)(MIX_MAX_VOLUME * ((float)percent/100)));
 #endif
 }
 

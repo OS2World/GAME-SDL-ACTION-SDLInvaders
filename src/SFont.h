@@ -11,7 +11,12 @@
 #ifndef SFONT_H
 #define SFONT_H
 
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
 
 #ifdef __cplusplus 
 extern "C" {

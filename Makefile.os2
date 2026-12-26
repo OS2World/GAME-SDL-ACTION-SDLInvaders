@@ -1,0 +1,25 @@
+# Makefile.os2 -- SDL Invaders for ArcaOS/OS2 with SDL3
+SHELL    = sh
+CC       = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
+CFLAGS   = -O2 -Wall -mstackrealign -Isrc -DDATA_DIR=\"data\" \
+           -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/image/include -I$(SDL3DIR)/addons/mixer/include
+LDFLAGS  = -Zomf -Zhigh-mem -Zmap
+LIBS     = $(SDL3DIR)/addons/out/sdl3img.a $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a -lm
+
+SRCS = main.c SFont.c alien.c graphics.c music.c weapons.c sdl12_compat.c sdl3_mixer_compat.c
+OBJS = $(SRCS:%.c=src/%.obj)
+
+all: sdlinvaders.exe dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3img.dll $(SDL3DIR)/addons/sdl3mix.dll .
+
+sdlinvaders.exe: $(OBJS) sdlinvaders.def
+	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBS) sdlinvaders.def
+
+%.obj: %.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+clean:
+	rm -f $(OBJS) sdlinvaders.exe sdlinvaders.map

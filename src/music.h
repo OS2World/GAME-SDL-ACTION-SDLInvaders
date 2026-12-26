@@ -18,7 +18,7 @@
   USA. 
 */
 #ifndef NOSOUND
-#include "SDL_mixer.h"
+#include "sdl3_mixer_compat.h"
 #endif
 
 int play_background_music(char *);
