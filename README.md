@@ -1,5 +1,10 @@
 # GAME-SDL-SDLInvaders
 
+## 0.8.0r5 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 0.8.0r4 (SDL3)
 
 * **Alt+Enter** switches between full screen and window.
