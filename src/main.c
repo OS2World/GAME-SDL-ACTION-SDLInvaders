@@ -23,6 +23,7 @@
 #include "alien.h"
 #include "weapons.h"
 #include "music.h"
+#include "os2paths.h"
 
 #define TICKS  30
 
@@ -791,10 +792,10 @@ void save_scores ()
 {
   FILE *file;
   int i;
-  char filename[100];
+  char filename[1024];
        
-  sprintf (filename, data_dir);
-  strcat(filename, "highscores");
+  snprintf(filename, sizeof filename, "%shighscores", data_dir);
+  snprintf(filename, sizeof filename, "%s", os2_data_file("sdlinvaders", "highscores", filename));
 
   file = fopen(filename, "w");
 
@@ -819,10 +820,10 @@ void show_highscore ()
 {
   FILE *file;
   int i;
-  char filename[100];
+  char filename[1024];
        
-  sprintf (filename, data_dir);
-  strcat(filename, "highscores");
+  snprintf(filename, sizeof filename, "%shighscores", data_dir);
+  snprintf(filename, sizeof filename, "%s", os2_data_file("sdlinvaders", "highscores", filename));
 
   file = fopen(filename, "r");
 
